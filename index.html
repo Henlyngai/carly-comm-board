@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carly Words</title>
+<meta name="claude:search" content="A picture communication board for a young student. The student taps real photo word buttons for doing words, describing words and things to build a short two or three word sentence that is spoken aloud, and spells words on a large letter board. Bright color-coded photo cards under a sentence strip, with a grown-up log of what was said.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0e1730);--ink:light-dark(#14213d,#f3f5fb);--line:light-dark(#d7dce8,#34497a);--panel:light-dark(#fff,#16244a);--band:#14213d;--sun:#ffc928;--coral:#ff5a3c;--ok:#1f9d55;--verb:#1f9d55;--adj:#1b6fd8;--noun:#f08a00;--abc:#7b4bd1;--ppl:#d6336c;--cink:#14213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Andika,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,label.btn:focus-within{outline:4px solid var(--sun);outline-offset:3px}
+h1,h2,h3{line-height:1.05;margin:0}
+input,select{-webkit-user-select:text;user-select:text}
+/* sentence strip */
+.strip{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;padding:12px max(2vw,12px)}
+.srow{display:flex;gap:12px;align-items:stretch;max-width:1400px;margin:0 auto}
+.ttl{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1400px;margin:0 auto 8px}
+.ttl h1{font-size:clamp(22px,3vw,30px)}
+.gear{color:#fff;opacity:.8;font-size:15px;min-height:40px;padding:0 10px;border:2px solid rgba(255,255,255,.35);border-radius:999px}
+.board{flex:1;display:flex;gap:10px;background:#fff;border-radius:18px;padding:10px;min-height:clamp(120px,18vh,170px);align-items:stretch;overflow-x:auto}
+.board.full{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.slot{flex:0 0 clamp(96px,13vw,150px);border:3px dashed #c9d0e0;border-radius:14px;display:grid;grid-template-rows:1fr auto;overflow:hidden;background:#fff;color:var(--cink)}
+.slot.on{border:4px solid var(--c,#999)}
+.slot.who{border-color:var(--ppl);background:#fdf0f4}.slot.who .lbl{color:var(--ppl)}
+.slot.say{box-shadow:0 0 0 5px var(--sun)}
+.slot img,.slot .draw svg{width:100%;height:100%;object-fit:cover;display:block;max-height:clamp(70px,12vh,110px)}
+.slot .lbl{font-weight:700;text-align:center;font-size:clamp(17px,2vw,22px);padding:2px 4px;line-height:1.1}
+.slot .txt{display:grid;place-items:center;font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:.04em;padding:6px}
+.acts{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;gap:8px}
+.speak{grid-row:1/3;background:var(--ok);color:#fff;border-radius:18px;min-width:clamp(96px,12vw,150px);display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 6px 0 #11653a;padding:8px}
+.speak svg{width:48px;height:48px}
+.speak:active{transform:translateY(4px);box-shadow:0 2px 0 #11653a}
+.sm{background:rgba(255,255,255,.14);color:#fff;border-radius:14px;min-width:84px;font-weight:700;display:grid;place-items:center;padding:4px 8px;font-size:16px}
+.sm svg{width:26px;height:26px}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:1400px;margin:12px auto 0;padding:0 max(2vw,12px)}
+.tab{min-height:56px;border-radius:16px 16px 0 0;background:var(--panel);border:3px solid var(--line);border-bottom:0;font-weight:700;font-size:clamp(17px,2.2vw,22px);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px}
+.tab i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+.tab.on{background:var(--c);border-color:var(--c);color:#fff}.tab.on i{background:#fff}
+.pane{max-width:1400px;margin:0 auto;padding:0 max(2vw,12px) 24px}
+.pin{background:var(--panel);border:3px solid var(--c);border-radius:0 0 18px 18px;padding:clamp(10px,1.6vw,18px)}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.4vw,16px)}
+@media (max-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tab{font-size:15px;flex-direction:column;gap:2px}.srow{flex-direction:column}.acts{grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto}.speak{grid-row:auto;grid-template-columns:auto auto;gap:8px;min-height:60px}.speak svg{width:32px;height:32px}.board{min-height:0}.slot{flex-basis:30%}.ttl h1{font-size:20px}}
+.w{background:#fff;color:var(--cink);border:4px solid var(--c);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:auto auto;box-shadow:0 5px 0 var(--c)}
+.w:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
+.w img,.w .draw svg{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.w .draw svg{aspect-ratio:4/3}
+.w b{font-size:clamp(20px,2.6vw,30px);padding:4px 2px 6px;text-align:center;line-height:1.1}
+.w.hit{box-shadow:0 0 0 6px var(--sun)}
+.ph-none{aspect-ratio:4/3;display:grid;place-items:center;background:#f2f4f9;font-size:40px;font-weight:700;color:#8a94ab}
+/* letters */
+.spell{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.typed{flex:1 1 260px;min-height:76px;background:#fff;color:var(--cink);border:3px solid var(--abc);border-radius:16px;display:flex;align-items:center;padding:6px 16px;font-size:clamp(34px,5vw,54px);font-weight:700;letter-spacing:.12em;overflow-x:auto;white-space:pre}
+.typed .ph{color:#9aa3b8;font-size:20px;letter-spacing:0;font-weight:400}
+.btn{min-height:56px;padding:0 18px;border-radius:14px;border:3px solid var(--line);background:var(--panel);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.btn.p{background:var(--abc);border-color:var(--abc);color:#fff}.btn.g{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn svg{width:24px;height:24px}
+.keys{display:grid;grid-template-columns:repeat(var(--cols,7),minmax(0,1fr));gap:clamp(6px,1vw,12px)}
+.keys.q{--cols:10}
+#kwrap .k.heart{font-size:calc(var(--kh,80px)*.55);line-height:1;border-color:#f3a5bd}
+.k{min-height:clamp(64px,9vh,96px);border-radius:14px;background:#fff;color:var(--cink);border:3px solid #c9bdf0;box-shadow:0 5px 0 #c9bdf0;font-size:clamp(30px,4.4vw,50px);font-weight:700;display:grid;place-items:center}
+.k:active{transform:translateY(3px);box-shadow:0 2px 0 #c9bdf0}
+.k.both{font-size:clamp(24px,3.6vw,44px);gap:.18em;display:flex;align-items:center;justify-content:center}
+.keys.nums{--cols:10;margin-bottom:clamp(6px,1vw,12px)}.nums .k{min-height:clamp(50px,7vh,74px);font-size:clamp(24px,3.4vw,40px);border-color:#b8d8f2;box-shadow:0 5px 0 #b8d8f2}
+.sug{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-2px 0 12px;min-height:52px}.sug button{display:flex;align-items:center;gap:8px;background:#fff;color:var(--cink);border:3px solid var(--c,var(--abc));border-radius:14px;padding:4px 14px 4px 4px;font-size:22px;font-weight:700;min-height:52px}.sug button.t{padding:4px 14px}.sug img,.sug .draw svg,.sug .ph-none{width:44px;height:44px;object-fit:cover;border-radius:8px;display:block;aspect-ratio:1;font-size:20px}.fixed{font-size:16px;font-weight:700;color:var(--ok)}
+.k.hint{box-shadow:0 0 0 6px var(--sun);border-color:var(--sun)}
+/* letter board is sized to the screen so every key shows without scrolling */
+.ltop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}.ltop>*{margin:0!important}.ltop>.spell{flex:1 1 520px}
+.tbox{flex:1 1 300px;display:flex;align-items:center;gap:8px;background:#fff;border:3px solid var(--abc);border-radius:16px;min-height:68px;padding:4px 8px 4px 0;overflow:hidden}
+.tbox .typed{border:0;flex:1 1 auto;min-height:0;background:none;padding:0 14px}.tbox .sug{margin:0!important;flex:0 1 auto;min-height:0;flex-wrap:nowrap;overflow-x:auto}.tbox .sug button{min-height:46px;font-size:20px;flex:none}.tbox .fixed{white-space:nowrap}
+@media (min-width:641px){.lt .board{min-height:clamp(84px,12vh,130px);padding:6px}.lt .slot img{max-height:clamp(44px,7vh,90px)}}.ltop>.sug,.ltop>.prac,.ltop>.note{flex:1 1 100%}.ltop>.pick{flex:1 1 300px;padding:4px 0}.seg.lm{flex-direction:column}
+.ltop>.prac{padding:6px;gap:12px}.prac .pp{width:min(10vh,150px)!important}.prac>div:last-child{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px 16px!important}
+.ltop .bx{height:min(clamp(58px,7.5vw,84px),7.5vh);font-size:min(clamp(34px,5vw,54px),5.5vh)}
+.ltop .pick button{width:clamp(52px,7.5vh,92px)!important;font-size:13px}
+.k.off{opacity:.25;box-shadow:none!important;cursor:default;background:repeating-linear-gradient(45deg,#eef0f5,#eef0f5 6px,#dde1ea 6px,#dde1ea 12px)!important;color:transparent!important}
+.offg{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px}.offg .ok{min-height:48px;border-radius:10px;border:2px solid var(--abc);background:#fff;color:#14213d;font-weight:700;font-size:20px}.offg .ok.off{background:#d9dce6;border-color:#b9c0d2;color:#8a94ab;text-decoration:line-through}
+/* Letters tab is full screen: no sentence strip, edge to edge */
+.lt .strip{display:none}.staffT{display:none!important}
+.lt .tabs{max-width:none;margin:0;padding:6px 8px 0;grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+.lt .tab{min-height:44px;font-size:18px}.lt .staffT{display:flex!important;padding:0 18px;font-size:15px;color:#8a94ab}
+.lt .pane{max-width:none;padding:0 8px 8px}.lt .pin{padding:8px 10px}
+.lt .seg.lm button{min-height:30px;font-size:14px;padding:0 10px}.lt .tbox{min-height:62px}.lt .ltop{margin-bottom:8px}.staff{display:flex;flex-direction:column;gap:6px;margin-left:auto!important}.staff .btn{min-height:40px;font-size:14px;padding:0 12px;opacity:.75}.ltop>.prac,.ltop>.note{order:2}.ltop:has(.pick)>.staff{order:1}@media (max-width:640px){.staff{flex-direction:row}#kwrap .keys:not(.nums) .k.both{font-size:5.4vw!important;gap:0}}
+/* keys light up when Carly's pointer is over them */
+/* purple, so it never looks like the yellow 'tap here' hint in Copy a word */
+@media (hover:hover){#kwrap .k:not(.off):hover{background:#e6d9ff;border-color:var(--abc);box-shadow:0 5px 0 #5a32a8,0 0 0 4px var(--abc)}}
+#kwrap .k:not(.off):active{background:#e6d9ff;border-color:var(--abc)}
+/* yellow = a letter that starts one of her photo words */
+#kwrap .k.pw{border:5px solid #f5c400;box-shadow:0 5px 0 #e0a800}
+#kwrap .k{padding:0}#kwrap .k.spc,#kwrap .k.wide{font-size:min(18px,3.6vw)}
+@media (max-width:640px){#kwrap .k.both{gap:.06em}}
+#kwrap .k{min-height:0;height:var(--kh,clamp(64px,9vh,96px))}
+#kwrap .keys:not(.nums) .k:not(.wide):not(.spc){font-size:min(clamp(30px,6vw,120px),calc(var(--kh,80px)*.62),8vw)}
+#kwrap .keys:not(.nums) .k.both{font-size:min(clamp(24px,5vw,100px),calc(var(--kh,80px)*.55),5vw)}
+#kwrap .nums .k{height:calc(var(--kh,80px)*.8);font-size:min(clamp(24px,4vw,80px),calc(var(--kh,80px)*.5))}
+.prac .pp{width:clamp(80px,min(16vw,15vh),170px)!important}
+.pick button{width:clamp(64px,10vh,92px)!important}
+.k.sp{grid-column:span 3;font-size:20px}
+.k.wide{grid-column:span 2;font-size:18px}.k.spc{font-size:17px}
+.prac{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-bottom:14px;background:#fff;color:var(--cink);border-radius:16px;padding:10px;border:3px solid var(--abc)}
+.prac .pp{width:clamp(110px,16vw,170px)}
+.prac .pp img,.prac .pp .draw svg{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block}
+.boxes{display:flex;gap:8px;flex-wrap:wrap}
+.bx{width:clamp(46px,6vw,70px);height:clamp(58px,7.5vw,84px);border-bottom:5px solid #b9c0d2;display:grid;place-items:center;font-size:clamp(34px,5vw,54px);font-weight:700;color:#c5cad8}
+.bx.done{color:var(--cink);border-color:var(--abc)}
+.bx.gap{border:0;width:20px}
+.pick{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.pick button{flex:none;width:92px;background:#fff;color:var(--cink);border:3px solid var(--c);border-radius:12px;overflow:hidden;font-weight:700;font-size:15px}
+.pick img,.pick .draw svg{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.pick button.on{box-shadow:0 0 0 4px var(--sun)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.note{font-size:15px;opacity:.8}
+/* overlays */
+.overlay{position:fixed;inset:0;background:rgba(10,16,32,.6);z-index:20;overflow:auto;padding:16px}
+.sheet{background:var(--panel);color:var(--ink);border-radius:20px;max-width:900px;margin:4vh auto;padding:clamp(16px,3vw,28px);display:grid;gap:14px}
+.sheet h2{font-size:28px}.sheet h3{font-size:20px;margin-top:8px}
+.f{display:grid;gap:6px}
+.f input,.f select{min-height:48px;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:17px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);font-weight:700;background:var(--bg)}.seg button.on{background:var(--band);color:#fff;border-color:var(--band)}
+:root[data-theme=dark] .seg button.on{background:var(--sun);color:#14213d;border-color:var(--sun)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg button.on{background:var(--sun);color:#14213d;border-color:var(--sun)}}
+.t{display:flex;gap:10px;align-items:center;min-height:44px}.t input{width:24px;height:24px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.pg .it{border:3px solid var(--c);border-radius:12px;overflow:hidden;background:#fff;color:var(--cink);display:grid}
+.pg img,.pg .draw svg{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pg .it div{padding:4px 6px;display:grid;gap:4px;font-size:14px}
+.pg label,.pg button{font-size:13px;font-weight:700;color:var(--adj);cursor:pointer;text-align:left;padding:2px 0}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.btn.del{min-height:40px;padding:6px 12px;font-size:15px;color:#a3201b}.btn.del.sure{background:#a3201b;color:#fff;border-color:#a3201b}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:2px 10px;font-size:15px}
+.draw svg{background:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w:active,.k:active,.speak:active{transform:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:20px">Loading Carly Words…</p></div>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+/* drawings for the two words that have no photo yet (same as the learning games) */
+/* temporary drawings for words that have no photo yet */
+const K='#1d2a36',SK='#f2c299';
+const svg=(inner)=>`<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" stroke="${K}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" role="img">${inner}</svg>`;
+const star=(x,y,r,f='#ffc928')=>`<path fill="${f}" stroke="none" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z"/>`;
+const drop=(x,y,f='#3aa0e8')=>`<path fill="${f}" d="M${x} ${y-10}Q${x+8} ${y+2} ${x} ${y+6}Q${x-8} ${y+2} ${x} ${y-10}Z"/>`;
+const shirtD='M38 30L50 24Q60 32 70 24L82 30L98 46L86 56L80 50L80 98L40 98L40 50L34 56L22 46Z';
+const shirt=(f,t='')=>`<g ${t}><path fill="${f}" d="${shirtD}"/><path fill="none" d="M50 24Q60 38 70 24"/></g>`;
+const hand=(t)=>`<g transform="${t}" fill="${SK}"><rect x="6" y="22" width="8" height="40" rx="4"/><rect x="15" y="14" width="8" height="46" rx="4"/><rect x="24" y="16" width="8" height="44" rx="4"/><rect x="33" y="26" width="8" height="36" rx="4"/><rect x="-6" y="52" width="9" height="26" rx="4.5" transform="rotate(-35 0 64)"/><rect x="5" y="50" width="37" height="42" rx="12"/><rect x="12" y="88" width="24" height="18" stroke="none"/><path d="M12 88L12 108M36 88L36 108" fill="none"/></g>`;
+const person=(x,y)=>`<g fill="none" stroke-width="6"><circle cx="${x}" cy="${y}" r="11" fill="${SK}" stroke-width="3"/><path d="M${x} ${y+11}L${x} ${y+44}M${x} ${y+20}L${x-16} ${y+34}M${x} ${y+20}L${x+16} ${y+34}M${x} ${y+44}L${x-12} ${y+66}M${x} ${y+44}L${x+12} ${y+66}"/></g>`;
+const tv=(x,y,w,h,screen)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#2c3a4f"/><rect x="${x+6}" y="${y+6}" width="${w-12}" height="${h-12}" rx="3" fill="#9fd8ff"/>${screen||''}<path d="M${x+w/2-10} ${y+h+12}L${x+w/2} ${y+h}L${x+w/2+10} ${y+h+12}" fill="none" stroke-width="4"/>`;
+const NOPHOTO={};
+/* Carly's learned words (IEP word sets), color coded: describing blue, doing green, things orange */
+const SETS=[
+ {id:'ppl',name:'People',c:'var(--ppl)'},
+ {id:'verb',name:'Doing',c:'var(--verb)'},
+ {id:'adj',name:'Describing',c:'var(--adj)'},
+ {id:'noun',name:'Things',c:'var(--noun)'}
+];
+const BUILT={
+ adj:[['new','new'],['dirty','dirty'],['wet','wet'],['dry','dry'],['hot','hot'],['cold','cold'],['loud','loud'],['quiet','quiet'],['fast','fast'],['slow','slow']],
+ verb:[['go','go'],['wash','wash'],['put on','puton'],['sleep','sleep'],['sit','sit'],['color','color'],['drink','drink'],['clean','clean'],['eat','eat'],['watch','watch']],
+ noun:[['clothes','clothes'],['hands','hands'],['lunch bag','lunchbag'],['water','water'],['markers','markers'],['snack','snack'],['bed','bed'],['chair','chair'],['show','show'],['headphones','headphones'],['YouTube','youtube'],['phone','phone']],
+ ppl:[['mom','mom'],['dad','dad'],['bro','bro'],['I','i'],['you','you'],['Ms. Caroline','caroline'],['Mr. Ngai','ngai'],['Ms. Kolljer','kolljer'],['my friend','friend']]
+};
+// people still waiting for a photo show their first letter; take a key out once photos/ppl-<key>.jpg is added
+const NOFILE=new Set(['ppl:mom','ppl:dad','ppl:bro','ppl:i','ppl:caroline','ppl:you','ppl:ngai','ppl:kolljer','ppl:friend']);
+const HASFILE=k=>!NOPHOTO[k]&&!NOFILE.has(k);
+const setC=id=>(SETS.find(s=>s.id===id)||{c:'var(--abc)'}).c;
+const DEF={name:'Carly',voice:'airy',rate:.85,max:3,sayTap:true,order:'abc',case:'both',auto:true,sayLetter:true,sound:true,off:[],hidden:['Christmas','Merry Christmas','Santa','presents','Christmas tree','snowman','winter break','Happy New Year','Thank you','L: I love you']};
+let S={...DEF,...store.get('cb.settings',{})};
+let custom={},localPh=store.get('cb.photos',{}),extra=store.get('cb.words',[]),CREDITS={};
+let db=null,assets=null,tts=null;
+fetch('photos/credits.json').then(r=>r.json()).then(d=>{CREDITS=d}).catch(()=>{});
+const words=set=>[...BUILT[set].map(([w,k])=>({w,set,key:k})),...extra.filter(x=>x.set===set)];
+const allWords=()=>SETS.flatMap(s=>words(s.id));
+// common first words for the spelling auto-correct, besides her own words
+const COMMON='i me my you we want need help more stop go yes no not done please hi hello bye mom dad teacher friend bathroom potty break play outside inside home school bus car music ipad tablet book read walk run jump open close look see like love happy sad mad angry tired hungry thirsty sick hurt scared big little good bad again turn wait now later here there in out on off up down food milk juice apple banana cookie cracker chips pizza sandwich cereal shoes socks coat jacket shirt pants hat toy ball game tv phone video movie song sing dance swim bath shower brush teeth hair face nose mouth head tummy feel give get make do have is it that this what where who when the a and with to too cup bowl spoon fork plate table door light paper pencil crayon crayons scissors glue blocks puzzle swing slide park dog cat bird fish baby girl boy sister brother grandma grandpa nurse doctor today tomorrow red blue green yellow orange purple pink black white brown one two three four five six seven eight nine ten'.split(' ').concat(['all done','thank you','my turn']);
+// hidden words: no button anywhere, they only come up as spelling suggestions (Settings, Hidden words)
+// "L: I love you" means typing L offers "I love you" even though it starts with another letter
+const hidList=()=>(Array.isArray(S.hidden)?S.hidden:[]).map(e=>{const m=String(e).match(/^\s*([^:]{1,12}):\s*(.+)$/);const w=(m?m[2]:String(e)).trim();return {w,k:m?m[1].trim().toLowerCase():''}}).filter(o=>o.w);
+const hidMap=()=>{const m=new Map();hidList().forEach(o=>m.set(o.w.toLowerCase(),o.w));return m};
+const nice=w=>hidMap().get(w)||w;
+const dict=()=>{const m=new Map();allWords().forEach(x=>m.set(x.w.toLowerCase(),x));hidMap().forEach((v,k)=>{if(!m.has(k))m.set(k,null)});COMMON.forEach(w=>{if(!m.has(w))m.set(w,null)});return m};
+const lev=(a,b)=>{const d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]};
+const allow=t=>t.length<=2?0:t.length<=4?1:2;
+const ns=w=>w.replace(/\s/g,'');
+// suggestions: words that start with what she typed, then close misspellings; her own words first
+// letters typed in order inside a longer word, like HEDPH in headphones
+const tailOf=t=>(t.match(/\.+\s*$/)||[''])[0].trim(),core=t=>t.replace(/\.+\s*$/,'');
+const subseq=(t,w)=>{let i=0;for(const c of w)if(c===t[i])i++;return i===t.length};
+const suggest=t=>{t=core(t.trim().toLowerCase());if(!t||/\d/.test(t))return [];const out=[],d=dict(),hm=hidMap(),exact=d.has(t);
+ for(const [w,x] of d){if(w===t)continue;let sc=null;if(w.startsWith(t)||ns(w).startsWith(ns(t)))sc=0;else if(!exact){const e=Math.min(lev(t,w),lev(ns(t),ns(w)));if(e<=allow(t))sc=e;else if(t.length>=3&&w[0]===t[0]&&subseq(ns(t),ns(w)))sc=1.2}if(sc!==null)out.push({w,x,sc:sc+(x?0:hm.has(w)?-.3:.5)+(sc===0?w.length/100:0)})}
+ hidList().forEach(o=>{const w=o.w.toLowerCase();if(o.k&&o.k.startsWith(t)&&!out.some(z=>z.w===w))out.push({w,x:null,sc:-.5})});
+ return out.sort((a,b)=>a.sc-b.sc).slice(0,4)};
+const autofix=t=>{t=core(t.trim().toLowerCase());const m=dict();if(!t||m.has(t)||/\d/.test(t))return null;let best=null;for(const [w,x] of m){const e=Math.min(lev(t,w),lev(ns(t),ns(w)));if(e<=allow(t)&&(!best||e<best.e||(e===best.e&&x&&!best.x)))best={w,x,e}}return best};
+const pkey=x=>x.set+':'+x.key;
+const src=x=>{const c=custom[pkey(x)];if(c&&typeof c.id==='string')return '/_blob/'+encodeURIComponent(c.id);if(localPh[pkey(x)])return localPh[pkey(x)];if(x.custom)return '';return HASFILE(pkey(x))?`photos/${x.set}-${x.key}.jpg?v=32`:''};
+const pic=x=>{const s=src(x);if(s)return `<img src="${esc(s)}" alt="" draggable="false">`;if(NOPHOTO[pkey(x)])return `<span class="draw">${NOPHOTO[pkey(x)]}</span>`;return `<span class="ph-none">${esc(x.w.slice(0,1).toUpperCase())}</span>`};
+const ICON={
+ play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-6 7 6 7h12z"/><path d="M17 9l-6 6M11 9l6 6"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+};
+
+/* ---------- speech ---------- */
+let ac=null;
+const tone=(f,t0,d,type='sine',v=.16)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d)};
+const sfx=k=>{if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(k==='no')tone(220,0,.22,'triangle',.1);else[523,659,784,1047].forEach((f,i)=>tone(f,i*.11,.3))}catch{}};
+// if the board voice can't load, always fall back to the same English device voice
+let fbVoice=null;const pickVoice=()=>{if(fbVoice)return fbVoice;try{const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));fbVoice=vs.find(v=>/en-US/i.test(v.lang)&&v.localService)||vs.find(v=>/en-US/i.test(v.lang))||vs[0]||null}catch{}return fbVoice};
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{fbVoice=null;pickVoice()}}catch{}
+const fallback=t=>new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=S.rate;const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,String(t).length*150+2500)}catch{r()}});
+const say=(t,voice)=>{t=String(t);if(!t.trim())return Promise.resolve();if(tts)return tts.speak(t,{voice:voice||S.voice,rate:S.rate,language:'en'}).catch(e=>e&&e.code==='viewer_stopped'?null:fallback(t));return fallback(t)};
+// letters are said by name; a lone "A" is read as the article, so spell it out
+// letter NAMES only (never the sound, never "capital"): real words that sound like the name where one exists, else the capital letter with a period, which voices read as its name
+// Henly: say only the letter's name, never "capital ...", so send spoken names instead of the letter itself
+const LNAME={a:'A.',b:'bee',c:'see',d:'dee',e:'E.',f:'F.',g:'gee',h:'H.',i:'eye',j:'jay',k:'kay',l:'L.',m:'M.',n:'N.',o:'oh',p:'pea',q:'queue',r:'are',s:'S.',t:'tea',u:'you',v:'V.',w:'double you',x:'X.',y:'why',z:'zee'};
+const NNAME=['zero','one','two','three','four','five','six','seven','eight','nine'];
+const sayLetter=l=>say(l==='.'?'period':/\d/.test(l)?NNAME[+l]:LNAME[l.toLowerCase()]||l);
+
+/* ---------- data: settings, photos and added words shared through the artifact's database ---------- */
+let log=store.get('cb.log',[]),dbLog=null;
+const saveLocalLog=()=>store.set('cb.log',log.slice(-500));
+const allLog=()=>{const m=new Map();(dbLog||[]).forEach(r=>m.set(r.id,r));log.forEach(r=>{if(!m.has(r.id))m.set(r.id,{...r,localOnly:true})});return [...m.values()].sort((a,b)=>b.at-a.at)};
+const pushLog=async()=>{if(!db)return;for(const r of [...log]){try{const{localOnly,...c}=r;await db.collection('said').doc(r.id).set(c);log=log.filter(x=>x.id!==r.id);saveLocalLog()}catch{break}}};
+const delLog=async ids=>{const set=new Set(ids);log=log.filter(x=>!set.has(x.id));saveLocalLog();if(dbLog)dbLog=dbLog.filter(x=>!set.has(x.id));if(view==='log')logView();if(db)for(const id of ids){try{await db.doc('said/'+id).delete()}catch{}}};
+const addLog=r=>{log.push({id:uid(),at:Date.now(),...r});saveLocalLog();pushLog();if(view==='log')logView()};
+const saveS=()=>{store.set('cb.settings',S);if(db)db.doc('config/board').set(S).catch(()=>{})};
+const saveWords=()=>{store.set('cb.words',extra);if(db)db.doc('config/words').set({list:extra}).catch(()=>{})};
+try{window.claude?.use?.('tts')?.then(t=>{tts=t}).catch(()=>{})}catch{}
+try{window.claude?.use?.('assets')?.then(a=>{assets=a}).catch(()=>{})}catch{}
+try{window.claude?.use?.('db')?.then(d=>{
+ if(!d)return;db=d;
+ db.doc('config/board').onSnapshot(x=>{if(x.exists){S={...DEF,...x.data()};store.set('cb.settings',S);refresh()}},()=>{});
+ db.doc('config/photos').onSnapshot(x=>{custom=x.exists?{...x.data()}:{};refresh()},()=>{});
+ db.doc('config/words').onSnapshot(x=>{if(x.exists&&Array.isArray(x.data().list)){extra=x.data().list.filter(w=>w&&typeof w.w==='string'&&BUILT[w.set]);store.set('cb.words',extra);refresh()}},()=>{});
+ db.collection('said').onSnapshot(q=>{dbLog=q.docs.map(x=>({id:x.id,...x.data()}));pushLog();if(view==='log')logView()},()=>{});
+}).catch(()=>{})}catch{}
+const shrink=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=640,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=rej;im.src=u});
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function setPhoto(key,file){
+ const blob=file&&await shrink(file);
+ if(assets&&db){const next={...custom};if(blob){const r=await assets.upload(blob);next[key]={id:r.id}}else delete next[key];await db.doc('config/photos').set(next);custom=next}
+ else{if(blob)localPh[key]=await toData(blob);else delete localPh[key];store.set('cb.photos',localPh)}
+}
+
+/* ---------- board state ---------- */
+let view='board',tab='ppl',strip=[],typed='',lmode='free',target=null,got=0,miss=0,errs=0,hints=0,speaking=false;
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({tab,strip,typed,lmode,target,got}));
+
+function stripHTML(){
+ const n=Math.max(S.max,strip.length);let h='';
+ for(let i=0;i<n;i++){const x=strip[i];
+  if(!x){h+=i===0?`<div class="slot who" aria-hidden="true"><span></span><span class="lbl">who?</span></div>`:`<div class="slot" aria-hidden="true"></div>`;continue}
+  h+=x.set==='spell'?`<div class="slot on" style="--c:var(--abc)"><span class="txt">${esc(x.w)}</span><span class="lbl">&nbsp;</span></div>`
+   :`<div class="slot on" style="--c:${setC(x.set)}">${pic(x)}<span class="lbl">${esc(x.w)}</span></div>`}
+ return h;
+}
+function drawStrip(){const b=$('#board');if(b){b.innerHTML=stripHTML();b.setAttribute('aria-label','Sentence: '+(strip.filter(Boolean).map(x=>x.w).join(' ')||'empty'))}}
+function bump(){const b=$('#board');if(!b)return;b.classList.remove('full');void b.offsetWidth;b.classList.add('full');sfx('no')}
+// the first box always holds a person: a People word goes there (replacing one already there), every other word goes after it
+function add(x){
+ const it={w:x.w,set:x.set,key:x.key,custom:x.custom};
+ if(x.set==='ppl'){if(strip.length&&strip[0]&&strip[0].set!=='ppl'){if(strip.length>=S.max){bump();return false}strip.unshift(it)}else if(strip.length)strip[0]=it;else strip=[it];drawStrip();return true}
+ if(!strip.length)strip=[null];
+ if(strip.length>=S.max){bump();return false}
+ strip.push(it);drawStrip();return true;
+}
+async function speakAll(){
+ const ws=strip.filter(Boolean);if(!ws.length||speaking)return;
+ const text=ws.map(x=>x.w).join(' ').toLowerCase();speaking=true;
+ document.querySelectorAll('#board .slot.on').forEach(s=>s.classList.add('say'));
+ addLog({kind:'sentence',text,words:ws.map(x=>({w:x.w,set:x.set}))});
+ await say(text);speaking=false;
+ document.querySelectorAll('#board .slot').forEach(s=>s.classList.remove('say'));
+}
+
+function shell(){
+ app.innerHTML=`<header class="strip"><div class="ttl"><h1>${esc(S.name)}'s Words</h1><div class="row"><button class="gear" id="toLog">What ${esc(S.name)} Said</button><button class="gear" id="toSet">Settings</button></div></div>
+ <div class="srow"><div class="board" id="board" role="status"></div>
+ <div class="acts"><button class="speak" id="spk" aria-label="Speak the sentence">${ICON.play}<span>Speak</span></button>
+ <button class="sm" id="undo" aria-label="Take off the last word">${ICON.back}<span>Undo</span></button>
+ <button class="sm" id="clr" aria-label="Clear the sentence">${ICON.x}<span>Clear</span></button></div></div></header>
+ <nav class="tabs" role="tablist">${[...SETS,{id:'abc',name:'Letters',c:'var(--abc)'}].map(s=>`<button class="tab${tab===s.id?' on':''}" role="tab" aria-selected="${tab===s.id}" data-tab="${s.id}" style="--c:${s.c}"><i></i>${s.name}</button>`).join('')}<button class="tab staffT" id="staffT" aria-label="Staff: log and settings">Staff</button></nav>
+ <main class="pane" id="pane"></main>`;
+ drawStrip();
+ $('#spk').onclick=speakAll;
+ $('#undo').onclick=()=>{strip.pop();if(strip.length===1&&!strip[0])strip=[];drawStrip()};
+ $('#clr').onclick=()=>{strip=[];drawStrip()};
+ $('#toSet').onclick=()=>gate(settingsView);$('#toLog').onclick=()=>gate(logView);
+ app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;app.querySelectorAll('[data-tab]').forEach(t=>{t.classList.toggle('on',t===b);t.setAttribute('aria-selected',t===b)});pane();fullscreen(tab==='abc')});
+ $('#staffT').onclick=()=>gate(staffMenu);
+ pane();
+}
+function pane(){
+ const p=$('#pane');if(!p)return;document.body.classList.toggle('lt',tab==='abc');
+ if(tab==='abc')return letters(p);
+ const c=setC(tab),ws=words(tab);
+ p.innerHTML=`<div class="pin" style="--c:${c}"><div class="grid">${ws.map((x,i)=>`<button class="w" data-i="${i}" style="--c:${c}">${pic(x)}<b>${esc(x.w)}</b></button>`).join('')}</div>${ws.length?'':`<p class="note" style="font-size:20px;text-align:center;margin:40px 0">No people yet. Staff can add them in Settings, under Add a word.</p>`}</div>`;
+ p.querySelectorAll('.w').forEach(b=>b.onclick=()=>{const x=ws[+b.dataset.i];if(add(x)&&S.sayTap)say(x.w);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),350)});
+}
+
+/* ---------- letter board ---------- */
+const ROWS={abc:['abcdefg','hijklmn','opqrstu','vwxyz'],qwerty:['qwertyuiop','asdfghjkl','zxcvbnm']};
+const cas=l=>/\d/.test(l)?l:S.case==='upper'?l.toUpperCase():S.case==='lower'?l:`${l.toUpperCase()}<span>${l}</span>`;
+const show=t=>S.case==='upper'?t.toUpperCase():t;
+const tgtLetters=()=>target?target.w.replace(/\s+/g,'').toLowerCase():'';
+// letters and numbers staff have blocked out (Settings): they stay in place, greyed, and do nothing
+const isOff=l=>Array.isArray(S.off)&&S.off.includes(l),offK=l=>isOff(l)?' off':'',offA=l=>isOff(l)?' disabled aria-disabled="true"':'';
+const okWord=x=>![...x.w.toLowerCase().replace(/\s+/g,'')].some(isOff),pickList=()=>allWords().filter(okWord);
+function keysHTML(){
+ const PW=new Set(allWords().map(x=>x.w.trim()[0]?.toLowerCase()).filter(Boolean)),pwK=l=>PW.has(l)?' pw':'';
+ const q=S.order==='qwerty',nums=q?'1234567890':'0123456789';let h='';
+ const nh=`<div class="keys nums">${[...nums].map(n=>`<button class="k${offK(n)}" data-l="${n}"${offA(n)}>${n}</button>`).join('')}</div>`;
+ ROWS[S.order].forEach((r,i)=>{h+=[...r].map(l=>`<button class="k${S.case==='both'?' both':''}${pwK(l)}${offK(l)}" data-l="${l}"${offA(l)} aria-label="${l.toUpperCase()}">${cas(l)}</button>`).join('');if(q&&i===1)h+='<span></span>';if(i===ROWS[S.order].length-1)h+='<span></span><button class="k heart" id="heartK" aria-label="I love you so much">❤️</button>'});
+ // single words for now: no space or period keys
+ return `<div id="kwrap">${nh}<div class="keys${q?' q':''}">${h}</div></div>`;
+}
+function fitKeys(){
+ const w=document.getElementById('kwrap');if(!w)return;
+ const rows=(S.order==='qwerty'?3:4)+.8,gap=parseFloat(getComputedStyle(w.lastElementChild).rowGap)||8;
+ const top=w.getBoundingClientRect().top+scrollY,avail=innerHeight-top-22-gap*(rows+.2);
+ w.style.setProperty('--kh',Math.max(38,Math.min(240,Math.floor(avail/rows)))+'px');
+}
+addEventListener('resize',()=>requestAnimationFrame(fitKeys));
+try{document.fonts?.ready?.then(()=>fitKeys())}catch{}
+function boxes(){
+ const w=target.w.toLowerCase();let n=0,h='';
+ for(const ch of w){if(/\s/.test(ch)){h+='<span class="bx gap"></span>';continue}h+=`<span class="bx${n<got?' done':''}">${show(ch)}</span>`;n++}
+ return h;
+}
+function letters(p){
+ lmode='free'; // Copy a word is turned off for now (Henly); spelling only
+ const c='var(--abc)';
+ const top=lmode==='free'
+  ?`<div class="spell"><div class="tbox"><div class="typed" id="typed">${typed?esc(show(typed)):'<span class="ph">Tap letters to spell</span>'}</div><div class="sug" id="sug" aria-live="polite"></div></div>
+    <button class="btn" id="del" aria-label="Delete a letter">${ICON.back}</button>
+    <button class="btn p" id="sayT">${ICON.play}Say it</button></div>`
+  :`<div class="pick" role="list">${pickList().length?'':'<p class="note">No words fit the open letters yet. Open more letters in Settings.</p>'}${pickList().map((x,i)=>`<button data-pk="${i}" class="${target&&target.w===x.w&&target.set===x.set?'on':''}" style="--c:${setC(x.set)}">${pic(x)}${esc(x.w)}</button>`).join('')}</div>
+    ${target?`<div class="prac"><div class="pp">${pic(target)}</div><div style="display:grid;gap:10px"><div class="boxes" id="boxes">${boxes()}</div>
+    <div class="row"><button class="btn p" id="hear">${ICON.play}Hear the word</button>${got>=tgtLetters().length?`<button class="btn" id="nextP">Next word</button>`:''}</div></div></div>`:'<p class="note">Pick a word to copy. Its photo and letters show here.</p>'}`;
+ p.innerHTML=`<div class="pin" style="--c:${c}"><div class="ltop">${top}</div>${keysHTML()}</div>`;
+ p.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{lmode=b.dataset.lm;letters(p)});
+ p.querySelectorAll('.k:not(.heart)').forEach(b=>b.onclick=()=>key(b.dataset.l,p));
+ const hk=$('#heartK');if(hk)hk.onclick=()=>{say('I love you so much');addLog({kind:'spelled',text:'❤️ I love you so much',known:true});hk.classList.add('hit');setTimeout(()=>hk.classList.remove('hit'),350)};
+ if(lmode==='free'){
+  $('#del').onclick=()=>{typed=typed.slice(0,-1);fixNote='';drawTyped()};
+  $('#sayT').onclick=()=>{const was=typed.trim().toLowerCase();fix();const t=typed.trim().toLowerCase();if(!t)return;logSpell(t,was);say(typed)};
+  if($('#addT'))$('#addT').onclick=()=>{const was=typed.trim().toLowerCase();fix();const t=typed.trim().toLowerCase();if(!t)return;const c=core(t),m=allWords().find(x=>x.w.toLowerCase()===c||ns(x.w).toLowerCase()===ns(c));if(add(m?{...m,w:m.w+tailOf(t)}:{w:t,set:'spell'})){logSpell(t,was);say(m?m.w:t);typed='';lastSpell='';fixNote='';letters(p)}};
+  drawSug();
+ }else{
+  p.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{target=pickList()[+b.dataset.pk];got=0;miss=0;errs=0;hints=0;letters(p);say(target.w)});
+  $('#hear')?.addEventListener('click',()=>say(target.w));
+  $('#addP')?.addEventListener('click',()=>{if(add(target))say(target.w)});
+  $('#nextP')?.addEventListener('click',()=>{const a=pickList();if(!a.length)return;const i=a.findIndex(x=>x.w===target.w&&x.set===target.set);target=a[(i+1)%a.length];got=0;miss=0;errs=0;hints=0;letters(p);say(target.w)});
+  hint();
+ }
+ fitKeys();
+}
+let fixNote='',lastSpell='';
+// every spelled word goes in the staff log once, whether she taps Say it, Add to sentence, or both
+const logSpell=(t,was)=>{if(t===lastSpell)return;lastSpell=t;const c=core(t),m=allWords().find(x=>x.w.toLowerCase()===c||ns(x.w).toLowerCase()===ns(c));addLog({kind:'spelled',text:t,known:!!m,...(was&&was!==t?{typed:was}:{})})};
+function drawTyped(){lastSpell='';const t=$('#typed');if(t){if(typed)t.textContent=show(typed);else t.innerHTML='<span class="ph">Tap letters to spell</span>'}drawSug()}
+function fix(){if(!S.auto)return;const b=autofix(typed);if(b){const tl=tailOf(typed);fixNote=`Fixed: ${core(typed.trim())} → ${nice(b.w)}`;typed=nice(b.w)+tl;drawTyped()}}
+function drawSug(){const el=$('#sug');if(!el)return;const list=S.auto?suggest(typed):[];
+ el.innerHTML=(fixNote?`<span class="fixed">${esc(fixNote)}</span>`:'')+list.map((o,i)=>`<button data-sg="${i}" class="${o.x?'':'t'}" style="--c:${o.x?setC(o.x.set):'var(--abc)'}">${o.x?pic(o.x):''}${esc(show(nice(o.w)))}</button>`).join('');
+ el.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const o=list[+b.dataset.sg];fixNote='';typed=nice(o.w)+tailOf(typed);drawTyped();say(nice(o.w))});fitKeys()}
+function hint(){document.querySelectorAll('.k.hint').forEach(k=>k.classList.remove('hint'));if(lmode==='copy'&&target&&miss>=2){const l=tgtLetters()[got];document.querySelector(`.k[data-l="${l}"]`)?.classList.add('hint')}}
+function key(l,p){if(isOff(l))return;
+ if(lmode==='free'){if((l===' '||l==='.')&&(!typed||/[ .]$/.test(typed)&&!(l===' '&&typed.endsWith('.'))))return;if(typed.length>=24)return bump();typed+=l;fixNote='';if(S.sayLetter&&l!==' ')sayLetter(l);drawTyped();return}
+ if(!target){bump();return}
+ const want=tgtLetters();if(got>=want.length||l===' '||l==='.')return;
+ if(l===want[got]){if(miss>=2)hints++;got++;miss=0;if(S.sayLetter)sayLetter(l);
+  if(got>=want.length){sfx('ok');addLog({kind:'copy',text:target.w,errs,prompts:hints});letters(p);setTimeout(()=>say(target.w),700)}
+  else{$('#boxes').innerHTML=boxes();hint()}}
+ else{errs++;miss++;sfx('no');hint()}
+}
+
+/* ---------- grown-up pages ---------- */
+// Letters fills the whole screen: ask the browser for full screen (quietly skipped where not allowed)
+function fullscreen(on){try{const d=document,fs=d.fullscreenElement||d.webkitFullscreenElement;if(on&&!fs){const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen)?.call(e)?.catch?.(()=>{})}else if(!on&&fs){(d.exitFullscreen||d.webkitExitFullscreen)?.call(d)?.catch?.(()=>{})}}catch{}}
+addEventListener('fullscreenchange',()=>requestAnimationFrame(fitKeys));
+function staffMenu(){
+ const ov=document.createElement('div');ov.className='overlay';
+ ov.innerHTML=`<div class="sheet" style="max-width:420px;margin-top:12vh;text-align:center"><b style="font-size:22px">Staff</b><button class="btn g" id="sLog">What ${esc(S.name)} Said</button><button class="btn p" id="sSet">Settings</button><button class="btn" id="sX">Back to letters</button></div>`;
+ document.body.appendChild(ov);const go=f=>()=>{ov.remove();fullscreen(false);f()};
+ ov.querySelector('#sLog').onclick=go(logView);ov.querySelector('#sSet').onclick=go(settingsView);ov.querySelector('#sX').onclick=()=>ov.remove();
+}
+function gate(fn){
+ const a=2+(Math.random()*8|0),b=2+(Math.random()*8|0),ov=document.createElement('div');ov.className='overlay';
+ ov.innerHTML=`<form class="sheet" id="gF" style="max-width:420px;margin-top:12vh;text-align:center"><b style="font-size:22px">Grown-ups only</b><label class="f" for="gIn" style="justify-items:center"><span style="font-size:40px">${a} × ${b} =</span><input type="number" inputmode="numeric" id="gIn" autocomplete="off" style="font-size:28px;text-align:center;width:140px;min-height:56px"></label><p id="gM" class="note" style="margin:0;min-height:22px"></p><div class="row" style="justify-content:center"><button type="button" class="btn" id="gX">Cancel</button><button class="btn g">Go</button></div></form>`;
+ document.body.appendChild(ov);const inp=ov.querySelector('#gIn');setTimeout(()=>inp.focus(),50);
+ ov.querySelector('#gX').onclick=()=>ov.remove();
+ ov.querySelector('#gF').onsubmit=e=>{e.preventDefault();if(+inp.value===a*b){ov.remove();fn()}else{ov.querySelector('#gM').textContent='That’s not right. Try again.';inp.value='';inp.focus()}};
+}
+const fmt=ms=>new Date(ms).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const dayKey=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let logDays='7';
+function logView(){
+ view='log';
+ const now=Date.now(),cut=logDays==='all'?0:logDays==='1'?new Date(new Date().setHours(0,0,0,0)).getTime():now-7*864e5;
+ const rows=allLog().filter(r=>r.at>=cut);
+ const sent=rows.filter(r=>r.kind==='sentence'),n2=sent.filter(r=>(r.words||[]).length>=2).length;
+ const cnt={};sent.forEach(r=>(r.words||[]).forEach(w=>{cnt[w.w]=(cnt[w.w]||0)+1}));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,10);
+ const copies=rows.filter(r=>r.kind==='copy');
+ const KN={sentence:'Said',spelled:'Spelled',copy:'Copied'};
+ app.innerHTML=`<div class="sheet" style="max-width:1000px"><div class="row" style="justify-content:space-between"><h2>What ${esc(S.name)} Said</h2><button class="btn" id="back">Back to board</button></div>
+ <div class="seg">${[['1','Today'],['7','Last 7 days'],['all','All']].map(([k,n])=>`<button data-d="${k}" class="${logDays===k?'on':''}">${n}</button>`).join('')}</div>
+ <p style="margin:0;font-size:20px"><b>${sent.length}</b> sentence${sent.length===1?'':'s'} spoken, <b>${n2}</b> with 2 or more words. <b>${copies.length}</b> word${copies.length===1?'':'s'} copied on the letter board${copies.length?`, ${copies.filter(r=>!r.errs).length} with no wrong letters`:''}.</p>
+ ${top.length?`<div><b>Words used most</b><div class="chips" style="margin-top:6px">${top.map(([w,n])=>`<span class="chip">${esc(w)} × ${n}</span>`).join('')}</div></div>`:''}
+ <div class="scroll"><table><thead><tr><th>When</th><th>What</th><th>Words</th><th>Notes</th><th></th></tr></thead><tbody>
+ ${rows.slice(0,300).map(r=>`<tr><td>${fmt(r.at)}</td><td>${KN[r.kind]||''}</td><td><b>${esc(r.text||'')}</b></td><td>${r.kind==='copy'?`${r.errs|0} wrong letter${(r.errs|0)===1?'':'s'}, ${r.prompts|0} prompt${(r.prompts|0)===1?'':'s'}`:r.kind==='spelled'?(r.known?'one of her words':'new word')+(r.typed?`, auto-corrected from “${esc(r.typed)}”`:''):''}${r.localOnly?' (this device only)':''}</td><td><button class="btn del" data-del="${esc(r.id)}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">Nothing yet. Sentences show up here when Speak is tapped.</td></tr>'}
+ </tbody></table></div>
+ <div class="row"><button class="btn" id="cp">Copy as a spreadsheet table</button>${rows.length?`<button class="btn del" id="delAll">Delete all ${rows.length} shown</button>`:''}<span class="note" id="cpM"></span></div>
+ <p class="note">${db?'Saved for every device that opens this board.':'Saved on this device only until the shared log loads.'}</p></div>`;
+ $('#back').onclick=board;
+ app.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{logDays=b.dataset.d;logView()});
+ const arm=(b,label,fn)=>{if(b.dataset.armed){fn();return}b.dataset.armed='1';const t=b.textContent;b.textContent=label;b.classList.add('sure');setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t;b.classList.remove('sure')}},4000)};
+ app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>arm(b,'Tap again to delete',()=>delLog([b.dataset.del])));
+ const da=$('#delAll');if(da)da.onclick=()=>arm(da,`Tap again to delete ${rows.length}`,()=>delLog(rows.map(r=>r.id)));
+ $('#cp').onclick=()=>{const t=['Date\tTime\tWhat\tWords\tWrong letters\tPrompts',...rows.map(r=>{const d=new Date(r.at);return [dayKey(r.at),d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),KN[r.kind]||'',(r.text||'').replace(/\s+/g,' '),r.kind==='copy'?r.errs|0:'',r.kind==='copy'?r.prompts|0:''].join('\t')})].join('\n');navigator.clipboard.writeText(t).then(()=>{$('#cpM').textContent='Copied. Paste into a spreadsheet.'},()=>{$('#cpM').textContent='Copy was blocked here.'})};
+}
+function settingsView(){
+ view='set';
+ const seg=(k,opts)=>`<div class="seg">${opts.map(([v,n])=>`<button data-s="${k}" data-v="${v}" class="${String(S[k])===String(v)?'on':''}">${n}</button>`).join('')}</div>`;
+ app.innerHTML=`<div class="sheet"><div class="row" style="justify-content:space-between"><h2>Settings</h2><button class="btn" id="back">Back to board</button></div>
+ <label class="f" for="sName"><b>Name</b><input id="sName" value="${esc(S.name)}" maxlength="30"></label>
+ <h3>Voice</h3><p class="note" style="margin:0">One voice for ${esc(S.name)}, so the board always sounds like her. Tap a voice to hear it.</p>
+ ${seg('voice',[['airy','Airy'],['buttery','Buttery'],['glassy','Glassy'],['rounded','Rounded']])}
+ ${seg('rate',[[.75,'Slow'],[.85,'A bit slow'],[1,'Normal']])}
+ <h3>Sentences</h3>${seg('max',[[2,'Up to 2 words'],[3,'Up to 3 words'],[4,'Up to 4 words']])}
+ <label class="t" for="sTap"><input type="checkbox" id="sTap" ${S.sayTap?'checked':''}>Say each word when it is tapped</label>
+ <h3>Letter board</h3>${seg('order',[['abc','A to Z'],['qwerty','Keyboard (QWERTY)']])}${seg('case',[['both','Aa (both)'],['upper','CAPITALS'],['lower','lowercase']])}
+ <div class="f"><b>Letters and numbers to use</b><span class="note">Tap a key to block it out. Blocked keys stay in their place but are greyed out and do nothing, so you can teach a few at a time. Copy a word only offers words that use open letters.</span></div>
+ <div class="row"><button class="btn" data-off="nextL">Open next letter</button><button class="btn" data-off="nextN">Open next number</button><button class="btn" data-off="all">Open all</button><button class="btn" data-off="none">Block all</button><span class="note" id="offM"></span></div>
+ <div class="offg" id="offg"></div>
+ <label class="f" for="sHid"><b>Hidden words</b><span class="note">These have no button. They pop up as suggestions when ${esc(S.name)} starts spelling, so typing C offers Christmas. One per line. To start one with a different letter, put the letter first, like L: I love you.</span><textarea id="sHid" rows="5" style="font-size:18px;padding:8px;border-radius:12px;border:3px solid var(--line)">${esc((S.hidden||[]).join('\n'))}</textarea></label>
+ <label class="t" for="sAuto"><input type="checkbox" id="sAuto" ${S.auto?'checked':''}>Auto-correct spelling and show word suggestions</label>
+ <label class="t" for="sLet"><input type="checkbox" id="sLet" ${S.sayLetter?'checked':''}>Say each letter when it is tapped</label>
+ <div class="row"><button class="btn" id="hearAZ" type="button">Hear A to Z</button><span class="note">Plays every letter so you can check each one says its name.</span></div>
+ <label class="t" for="sSnd"><input type="checkbox" id="sSnd" ${S.sound?'checked':''}>Sound effects</label>
+ <h3>Photos</h3><p class="note" style="margin:0">Use a photo of ${esc(S.name)}'s own things (her headphones, her lunch bag) to make a word easier.</p>
+ <div class="pg" id="pg"></div>
+ <h3>Add a word</h3>
+ <form id="addW" class="row" style="align-items:end"><label class="f" for="nW">Word<input id="nW" maxlength="24" required></label>
+ <label class="f" for="nS">Group<select id="nS">${SETS.map(s=>`<option value="${s.id}">${s.name}</option>`).join('')}</select></label>
+ <label class="btn" for="nP">Photo (optional)<input type="file" id="nP" accept="image/*" hidden></label><button class="btn g">Add word</button><span class="note" id="nM"></span></form>
+ <p class="note">Photo credits: ${Object.values(CREDITS).map(c=>`${esc(c.title)} by ${esc(String(c.artist).split('\n')[0])} (${esc(c.license)})`).join('; ')}. From Wikimedia Commons.</p></div>`;
+ $('#back').onclick=board;
+ $('#sName').onchange=e=>{S.name=e.target.value.trim()||'Carly';saveS()};
+ $('#sHid').onchange=e=>{S.hidden=[...new Set(e.target.value.split(/[\n,]/).map(w=>w.trim()).filter(Boolean))].slice(0,200);saveS()};
+ $('#sTap').onchange=e=>{S.sayTap=e.target.checked;saveS()};$('#sLet').onchange=e=>{S.sayLetter=e.target.checked;saveS()};$('#sSnd').onchange=e=>{S.sound=e.target.checked;saveS()};$('#sAuto').onchange=e=>{S.auto=e.target.checked;saveS()};
+ app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s,v=b.dataset.v;S[k]=k==='voice'||k==='order'||k==='case'?v:+v;saveS();app.querySelectorAll(`[data-s="${k}"]`).forEach(x=>x.classList.toggle('on',x===b));if(k==='voice'||k==='rate')say(`Hi, I'm ${S.name}. I want snack.`)});
+ photoGrid();offGrid();
+ $('#hearAZ').onclick=async e=>{const b=e.currentTarget;if(b.dataset.on){b.dataset.on='';return}b.dataset.on='1';b.textContent='Stop';for(const l of 'abcdefghijklmnopqrstuvwxyz'){if(!b.dataset.on||view!=='set')break;await sayLetter(l);await new Promise(r=>setTimeout(r,250))}b.dataset.on='';b.textContent='Hear A to Z'};
+ let nFile=null;$('#nP').onchange=e=>{nFile=e.target.files[0]||null;$('#nM').textContent=nFile?'Photo picked.':''};
+ $('#addW').onsubmit=async e=>{e.preventDefault();const w=$('#nW').value.trim().toLowerCase(),set=$('#nS').value;if(!w)return;if(words(set).some(x=>x.w===w)){$('#nM').textContent='That word is already there.';return}
+  const x={w,set,key:'x'+Date.now().toString(36),custom:true};extra=[...extra,x];saveWords();if(nFile){$('#nM').textContent='Saving photo…';try{await setPhoto(pkey(x),nFile)}catch{}}nFile=null;$('#nW').value='';$('#nM').textContent=`Added “${w}”.`;photoGrid()};
+}
+function offGrid(){
+ const el=$('#offg');if(!el)return;const off=new Set(S.off||[]),L=[...'abcdefghijklmnopqrstuvwxyz'],N=[...'0123456789'];
+ el.innerHTML=[...L,...N].map(c=>`<button class="ok${off.has(c)?' off':''}" data-c="${c}" aria-pressed="${!off.has(c)}" aria-label="${c==='.'?'period':c.toUpperCase()}${off.has(c)?' (blocked)':''}">${/[a-z]/.test(c)?c.toUpperCase()+c:c}</button>`).join('');
+ const put=(o,m='')=>{S.off=[...o];saveS();offGrid();$('#offM').textContent=m};
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c,o=new Set(S.off||[]);o.has(c)?o.delete(c):o.add(c);put(o)});
+ app.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{const k=b.dataset.off,o=new Set(S.off||[]);if(k==='all')return put(new Set());if(k==='none')return put(new Set([...L,...N]));const n=(k==='nextL'?L:N).find(c=>o.has(c));if(!n)return put(o,k==='nextL'?'All letters are open.':'All numbers are open.');o.delete(n);put(o,`Opened ${/\d/.test(n)?n:n.toUpperCase()}.`)});
+}
+function photoGrid(){
+ const el=$('#pg');if(!el)return;const ws=allWords();
+ el.innerHTML=ws.map((x,i)=>`<div class="it" style="--c:${setC(x.set)}">${pic(x)}<div><b>${esc(x.w)}</b><label for="ph${i}">Change photo<input type="file" accept="image/*" id="ph${i}" data-i="${i}" hidden></label>${custom[pkey(x)]||localPh[pkey(x)]?`<button data-r="${i}">Use the first photo</button>`:''}${x.custom?`<button data-del="${i}">Remove word</button>`:''}</div></div>`).join('');
+ el.querySelectorAll('input[type=file]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;inp.parentElement.textContent='Saving…';try{await setPhoto(pkey(ws[+inp.dataset.i]),f)}catch{}photoGrid()});
+ el.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{await setPhoto(pkey(ws[+b.dataset.r]),null).catch(()=>{});photoGrid()});
+ el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const x=ws[+b.dataset.del];extra=extra.filter(y=>!(y.key===x.key&&y.set===x.set));saveWords();photoGrid()});
+}
+function board(){view='board';shell()}
+function refresh(){if(view==='board')shell();else if(view==='set')photoGrid()}
+const start=d=>{if(d&&typeof d==='object'){if(d.tab)tab=d.tab;if(Array.isArray(d.strip))strip=d.strip;if(typeof d.typed==='string')typed=d.typed;if(d.lmode)lmode=d.lmode;if(d.target)target=d.target;got=d.got|0}board()};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body></html>
